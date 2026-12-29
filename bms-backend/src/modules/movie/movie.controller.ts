@@ -2,11 +2,14 @@ import { Request, Response, NextFunction } from "express";
 import * as MovieService from "./movie.service";
 import { getHybridRecommendations } from "./recommendation.service";
 import { MovieInput } from "./movie.validation";
+
 export const createMovie = async (req: Request<{}, {}, MovieInput>, res: Response, next: NextFunction) => {
-  try { res.status(201).json({ movie: await MovieService.createMovie(req.body) }); } catch (error) { next(error); }
+  try { res.status(201).json({ movie: await MovieService.createMovie(req.body) }); }
+  catch (error) { next(error); }
 };
 export const getMovies = async (req: Request, res: Response, next: NextFunction) => {
-  try { res.status(200).json({ movies: await MovieService.getAllMovies() }); } catch (error) { next(error); }
+  try { res.status(200).json({ movies: await MovieService.getAllMovies() }); }
+  catch (error) { next(error); }
 };
 export const getMovieById = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -16,6 +19,8 @@ export const getMovieById = async (req: Request, res: Response, next: NextFuncti
   } catch (error) { next(error); }
 };
 export const getTopRecommendedMovies = async (req: Request, res: Response, next: NextFunction) => {
-  try { res.status(200).json({ topMovies: await getHybridRecommendations(10), strategy: "hybrid-popularity-content-recency" }); }
-  catch (error) { next(error); }
+  try {
+    const topMovies = await getHybridRecommendations(10);
+    res.status(200).json({ topMovies, strategy: "hybrid-popularity-content-recency" });
+  } catch (error) { next(error); }
 };
